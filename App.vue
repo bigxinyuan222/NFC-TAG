@@ -5,6 +5,7 @@
 	import { getCheckinWindowStatus } from './utils/checkin-record'
 	import { NFC_CHECKIN_POINT_ID } from './utils/nfc-config'
 	import { getSession } from './utils/session'
+	import { isAdminSession } from './utils/admin'
 
 	let lastHandledUri = ''
 	let lastHandledUriTime = 0
@@ -39,7 +40,7 @@
 					return
 				}
 				const windowStatus = getCheckinWindowStatus()
-				if (!windowStatus.allowed) {
+				if (!isAdminSession() && !windowStatus.allowed) {
 					this.showCheckinDenied()
 					return
 				}
@@ -82,7 +83,7 @@
 				const checkinTime = Date.now()
 				try {
 					const windowStatus = getCheckinWindowStatus()
-					if (!windowStatus.allowed) {
+					if (!isAdminSession() && !windowStatus.allowed) {
 						this.showCheckinFeedback(false, '不在打卡时间范围内', checkinTime)
 						return
 					}

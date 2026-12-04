@@ -1,7 +1,17 @@
 import { BASE_URL } from '@/utils/config'
 import { getToken } from '@/utils/session'
 import { getDeviceId } from '@/utils/device'
+import { isAdminSession } from '@/utils/admin'
 import { logCheckinDiagnostic } from '@/utils/checkin-diagnostics'
+
+// 管理员不受设备限制：每次打卡使用独立设备标识，
+// 避免被后端「同一设备 1 小时内只允许同一用户打卡」拦截
+function resolveCheckinDeviceId() {
+	if (isAdminSession()) {
+		return 'admin-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10)
+	}
+	return getDeviceId()
+}
 
 export function getMyCheckins({ page = 1, pageSize = 20 } = {}) {
 	const token = getToken()
@@ -84,7 +94,7 @@ export function submitCheckin({ pointId, uid }) {
 			data: {
 				pointId,
 				uid,
-				deviceId: getDeviceId()
+				deviceId: resolveCheckinDeviceId()
 			},
 			success: (response) => {
 				const body = response.data && typeof response.data === 'object' ? response.data : {}

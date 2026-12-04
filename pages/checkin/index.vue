@@ -91,6 +91,7 @@
 	import { getAvatarFrame, getAvatarFrameId } from '@/utils/avatar-frame'
 	import { getDisplayDepartment } from '@/utils/config'
 	import { getSkinClass, getSkinDecorSrc } from '@/utils/skin'
+	import { isAdminSession } from '@/utils/admin'
 	import catAssets from '@/utils/cat-assets'
 
 	export default {
@@ -286,7 +287,7 @@
 				}
 				this.requiresNfcRescan = false
 				const windowStatus = getCheckinWindowStatus()
-				if (!windowStatus.allowed) {
+				if (!isAdminSession() && !windowStatus.allowed) {
 					releaseNfcSubmissionLock()
 					this.handleCheckinDenied()
 					return

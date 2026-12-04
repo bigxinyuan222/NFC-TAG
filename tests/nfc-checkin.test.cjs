@@ -90,6 +90,7 @@ function createRuntime({ sdk = 31, app = true, allowed = true, submitResult = { 
 		clearTimeout: (id) => timers.delete(id),
 		...(app ? { plus } : {}),
 		hasSession: () => true,
+		isAdminSession: () => false,
 		getCheckinWindowStatus: () => ({ allowed }),
 		submitCheckin: async (payload) => {
 			submissions.push(payload)

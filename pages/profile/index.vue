@@ -73,6 +73,18 @@
 			</view>
 		</view>
 
+		<view v-if="adminModalVisible" class="logout-modal-mask" @tap="closeAdminModal">
+			<view class="logout-modal-card" @tap.stop>
+				<text class="logout-modal-title">管理员模式</text>
+				<text class="logout-modal-message">当前账号已开启管理员权限，打卡不受时间窗口与设备限制。</text>
+				<view class="logout-modal-actions">
+					<view class="logout-modal-btn logout-modal-btn-confirm" @tap="closeAdminModal">
+						<text class="logout-modal-btn-confirm-text">我知道了</text>
+					</view>
+				</view>
+			</view>
+		</view>
+
 		<view v-if="frameLockVisible" class="frame-lock-mask" @tap="closeFrameLockModal">
 			<view class="frame-lock-card" @tap.stop>
 				<view class="frame-lock-icon">
@@ -99,6 +111,7 @@
 	import { getSkinClass } from '@/utils/skin'
 	import { normalizeRemoteCheckinRecords } from '@/utils/checkin-record'
 	import { getMyCheckins } from '@/api/checkin'
+	import { isAdminSession } from '@/utils/admin'
 	import catAssets from '@/utils/cat-assets'
 
 	export default {
@@ -120,17 +133,26 @@
 				frameLockVisible: false,
 				frameLockData: { name: '', message: '', remainText: '' },
 				skinClass: 'skin-sunny',
-				menuItems: [
-					{ key: 'profile', label: '个人信息', icon: '/static/icons/menu-user.svg', tint: 'rgba(245, 154, 35, 0.14)' },
-					{ key: 'security', label: '账号与安全', icon: '/static/icons/menu-shield.svg', tint: 'rgba(95, 169, 122, 0.16)' },
-					{ key: 'setting', label: '系统设置', icon: '/static/icons/menu-settings.svg', tint: 'rgba(107, 143, 216, 0.16)' },
-					{ key: 'about', label: '关于我们', icon: '/static/icons/menu-about.svg', tint: 'rgba(176, 124, 212, 0.16)' }
-				]
+				isAdmin: false,
+				adminModalVisible: false
 			}
 		},
 		computed: {
 			displayDepartment() {
 				return getDisplayDepartment(this.department)
+			},
+			menuItems() {
+				const items = [
+					{ key: 'profile', label: '个人信息', icon: '/static/icons/menu-user.svg', tint: 'rgba(245, 154, 35, 0.14)' },
+					{ key: 'security', label: '账号与安全', icon: '/static/icons/menu-shield.svg', tint: 'rgba(95, 169, 122, 0.16)' },
+					{ key: 'setting', label: '系统设置', icon: '/static/icons/menu-settings.svg', tint: 'rgba(107, 143, 216, 0.16)' },
+					{ key: 'about', label: '关于我们', icon: '/static/icons/menu-about.svg', tint: 'rgba(176, 124, 212, 0.16)' }
+				]
+				// 管理员入口仅对白名单用户展示
+				if (this.isAdmin) {
+					items.push({ key: 'admin', label: '管理员模式', icon: '/static/icons/shield.svg', tint: 'rgba(245, 154, 35, 0.14)' })
+				}
+				return items
 			},
 			avatarFrameClass() {
 				return this.avatarFrameEntry.className
@@ -150,6 +172,7 @@
 			this.avatarFrames = getAvailableFrames(session)
 			this.avatarFrameId = getAvatarFrameId(session)
 			this.avatarFrameEntry = getAvatarFrame(session)
+			this.isAdmin = isAdminSession(session)
 
 			if (!this.userName || !this.department) {
 				clearSession()
@@ -185,6 +208,11 @@
 					return
 				}
 
+				if (item.key === 'admin') {
+					this.adminModalVisible = true
+					return
+				}
+
 				uni.showToast({
 					title: '暂未开放',
 					icon: 'none'
@@ -192,6 +220,9 @@
 			},
 			openLogoutModal() {
 				this.showLogoutModal = true
+			},
+			closeAdminModal() {
+				this.adminModalVisible = false
 			},
 			closeLogoutModal() {
 				this.showLogoutModal = false
